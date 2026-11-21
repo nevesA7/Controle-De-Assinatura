@@ -154,3 +154,12 @@ e aprove. Teste isso antes da entrega para provar que funciona.
 | "Already exists" no `apply` | State não foi guardado | Revisar o passo 3 |
 | O job de apply nunca começa | Aguardando aprovação do Environment | Abrir a execução e clicar em **Review deployments** |
 | O app não conecta | URI incompleta ou com `defaultdb` | Usar a URI completa, com `appdb` e `sslmode=require` |
+
+## Limitações conhecidas
+
+- O app não tem login: todos os visitantes veem e editam a mesma lista.
+  É um protótipo; uma melhoria seria separar os dados por usuário.
+- O Render gratuito "dorme" sem acesso e a primeira visita demora cerca
+  de um minuto.
+- A Aiven gratuita permite um PostgreSQL por conta e pode desligar o
+  serviço por inatividade.
