@@ -29,7 +29,7 @@ resource "aiven_pg_database" "app" {
 }
 
 # Usuário adicional (prática de gestão de acesso).
-# Atenção: no PostgreSQL 15+ um usuário novo não pode criar tabelas no schema
+# Atenção:
 # public, por isso a aplicação deste modelo conecta com o usuário administrador
 # (ver output app_db_uri). Conceder privilégios ao usuário é um desafio extra.
 resource "aiven_pg_user" "extra" {
