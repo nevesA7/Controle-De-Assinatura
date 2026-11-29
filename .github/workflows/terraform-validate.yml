@@ -1,0 +1,34 @@
+name: Terraform - fmt e validate (todo push)
+
+# Roda em TODO push, em qualquer branch, e também em pull request.
+# Não precisa de secrets: o init usa -backend=false, só para o validate.
+# O plan fica no workflow "Terraform - Plan (pull request)".
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: fmt -check e validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init (sem backend)
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform validate
+        run: terraform validate
