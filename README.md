@@ -2,12 +2,20 @@
 
 Aplicação CRUD de assinaturas (serviço, categoria, valor mensal, dia da cobrança e status) sobre um PostgreSQL gerenciado na Aiven. A tela principal mostra o total mensal das assinaturas ativas. Rotas: `/` (lista e cadastro), `/api/assinaturas` (JSON) e `/healthz` (200 com banco ativo, 503 sem conexão).
 
-Repositório-modelo da turma. A equipe usa este código como ponto de partida,
-adapta o tema e entrega até **04/12/2026**. O enunciado completo, a rubrica e
-o roteiro semanal estão no documento do projeto, fornecido pelo professor.
+**Equipe:** Adriano Neves, Erica Mendonça, Thiago Oliveira · **Entrega:** 04/12/2026
+**URL pública (Render):** https://controle-de-assinatura.onrender.com
 
-Tudo roda pelo navegador: você edita no GitHub e o Terraform roda no GitHub
-Actions. Nada é instalado no seu computador.
+Tudo roda pelo navegador: o código é editado no GitHub e o Terraform roda no
+GitHub Actions. Nada é instalado no computador. O enunciado, a rubrica e o
+roteiro semanal estão no documento do projeto, fornecido pelo professor.
+
+## Arquitetura
+
+![Diagrama de arquitetura](docs/arquitetura.png)
+
+O mesmo diagrama em texto (Mermaid) e a tabela do caminho dos segredos estão em
+[`docs/arquitetura.md`](docs/arquitetura.md). A decisão de usar PostgreSQL
+gerenciado está em [`docs/adr-001.md`](docs/adr-001.md).
 
 ## O que há aqui
 
@@ -26,13 +34,15 @@ Actions. Nada é instalado no seu computador.
 │   ├── requirements.txt       # dependências do app (vão para a imagem)
 │   └── requirements-dev.txt   # pytest e flake8 (só para testes e lint)
 ├── .github/workflows/
+│   ├── terraform-validate.yml # todo push: fmt -check e validate
 │   ├── terraform-plan.yml     # pull request: fmt, validate, plan
 │   ├── terraform-apply.yml    # main: plan, depois apply só após aprovação
 │   ├── terraform-destroy.yml  # manual: remove tudo
 │   └── app-ci-cd.yml          # testes, deploy no Render, health check
 ├── docs/
-│   ├── adr-001.md             # modelo do ADR (a equipe preenche)
-│   └── arquitetura.md         # diagrama (a equipe revisa e completa)
+│   ├── adr-001.md             # ADR-001: por que PostgreSQL gerenciado na Aiven
+│   ├── arquitetura.md         # diagrama em texto (Mermaid) e caminho dos segredos
+│   └── arquitetura.png        # diagrama em imagem (usado neste README)
 └── CHECKLIST.md               # critérios de aceite para marcar antes de entregar
 ```
 
@@ -113,6 +123,7 @@ de rodar sem aprovação.
    URL pública do serviço em `APP_HEALTHCHECK_URL`.
 
 ### 8. Trabalhar com pull requests
+- Todo push (qualquer branch) roda o workflow **Terraform - fmt e validate**.
 - Mudanças em `terraform/**`: abra um pull request. O workflow **Terraform -
   Plan** roda `fmt`, `validate` e `plan`, e mostra o plano no resumo da
   execução. Depois do merge na `main`, o **Apply** roda o plano primeiro (o
@@ -140,14 +151,12 @@ Sem `TEST_DATABASE_URL`, os testes são pulados.
 **Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR`
 e aprove. Teste isso antes da entrega para provar que funciona.
 
-## O que a equipe deve adaptar
+## O que foi adaptado em relação ao modelo
 
-- **Tema da aplicação:** já adaptado para assinaturas (campos em `app/db.py`, validação em `app/app.py`, telas em `app/templates/` e testes em `app/tests/`). Para trocar o tema, mude os campos nesses quatro lugares.
-- **Nome do serviço** (`SERVICE_NAME`) e do database (`database_name`).
-- **`docs/adr-001.md`:** escreva a decisão e compare ao menos duas alternativas.
-- **`docs/arquitetura.md`:** revise o diagrama e acrescente o que sua equipe mudou.
-- **Este README:** ao final, ele deve permitir que outra equipe reproduza o
-  projeto em menos de 1 hora.
+- **Tema:** controle de assinaturas (campos em `app/db.py`, validação em `app/app.py`, telas em `app/templates/` e testes em `app/tests/`).
+- **Nome do serviço** (`SERVICE_NAME`) no padrão `equipe-<número>-pg` e database da aplicação.
+- **Pipeline:** workflow extra que roda `fmt -check` e `validate` em todo push; o health check do deploy confere o commit em execução.
+- **Documentação:** ADR-001 com alternativas comparadas e diagrama de arquitetura.
 
 ## Observações importantes
 
