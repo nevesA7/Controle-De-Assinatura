@@ -22,10 +22,12 @@ Actions. Nada é instalado no seu computador.
 │   ├── app.py  db.py          # rotas e acesso ao banco
 │   ├── templates/  static/
 │   ├── tests/test_app.py
-│   ├── Dockerfile  requirements.txt  .env.example
+│   ├── Dockerfile  .dockerignore  .env.example
+│   ├── requirements.txt       # dependências do app (vão para a imagem)
+│   └── requirements-dev.txt   # pytest e flake8 (só para testes e lint)
 ├── .github/workflows/
 │   ├── terraform-plan.yml     # pull request: fmt, validate, plan
-│   ├── terraform-apply.yml    # main: apply, só após aprovação
+│   ├── terraform-apply.yml    # main: plan, depois apply só após aprovação
 │   ├── terraform-destroy.yml  # manual: remove tudo
 │   └── app-ci-cd.yml          # testes, deploy no Render, health check
 ├── docs/
@@ -113,9 +115,26 @@ de rodar sem aprovação.
 ### 8. Trabalhar com pull requests
 - Mudanças em `terraform/**`: abra um pull request. O workflow **Terraform -
   Plan** roda `fmt`, `validate` e `plan`, e mostra o plano no resumo da
-  execução. Depois do merge na `main`, o **Apply** pede aprovação.
+  execução. Depois do merge na `main`, o **Apply** roda o plano primeiro (o
+  revisor lê no resumo da execução) e só então pede aprovação para aplicar.
 - Mudanças em `app/**`: o workflow **App - Testes e deploy** sobe um PostgreSQL
-  de teste, roda lint e testes e, na `main`, faz o deploy e o health check.
+  de teste, roda lint e testes e, na `main`, faz o deploy e o health check. O
+  health check confere o commit: o `/healthz` devolve `version` (o Render
+  define `RENDER_GIT_COMMIT` sozinho) e o pipeline só passa quando for o commit
+  do push, para não aprovar a versão antiga que ainda está no ar.
+
+### Rodar os testes na sua máquina (opcional)
+Os testes **apagam a tabela `assinaturas`**, então usam `TEST_DATABASE_URL`,
+nunca a `AIVEN_DB_URL`. Aponte para um PostgreSQL descartável:
+
+```
+cd app
+pip install -r requirements-dev.txt
+TEST_DATABASE_URL=postgres://usuario:senha@localhost:5432/teste pytest
+flake8 . --max-line-length=100
+```
+
+Sem `TEST_DATABASE_URL`, os testes são pulados.
 
 ### 9. Destruir tudo (depois da nota)
 **Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR`
@@ -157,8 +176,13 @@ e aprove. Teste isso antes da entrega para provar que funciona.
 
 ## Limitações conhecidas
 
-- O app não tem login: todos os visitantes veem e editam a mesma lista.
-  É um protótipo; uma melhoria seria separar os dados por usuário.
+- O app não tem login nem proteção CSRF: todos os visitantes veem e editam a
+  mesma lista. É um protótipo; uma melhoria seria separar os dados por usuário.
+- O app conecta como `avnadmin` (administrador) e o `aiven_pg_user` não é usado.
+  Em produção, o certo seria um usuário com só os privilégios necessários.
+- O state do Terraform guarda a senha do banco (mesmo com o output `sensitive`).
+  Proteja o acesso ao projeto do GitLab.
+- Dia de cobrança 29 a 31 não é ajustado para meses curtos; a tela só avisa.
 - O Render gratuito "dorme" sem acesso e a primeira visita demora cerca
   de um minuto.
 - A Aiven gratuita permite um PostgreSQL por conta e pode desligar o
