@@ -1,15 +1,25 @@
 name: Terraform - Apply (main, com aprovação)
 
 # Roda quando algo em terraform/ chega na main, ou manualmente.
-# O job usa o Environment "production": configure um revisor obrigatório em
-# Settings > Environments > production > Required reviewers. O job só começa
-# depois que o revisor aprovar.
+#
+# Dois jobs, de propósito:
+#   1. "plan" não precisa de aprovação e mostra o plano no resumo da execução;
+#   2. "apply" usa o Environment "production" (Settings > Environments >
+#      production > Required reviewers) e só começa depois que o revisor aprovar.
+# Assim o revisor lê o plano ANTES de aprovar. Não guardamos o arquivo do plano
+# como artefato porque ele contém os valores das variáveis (inclusive o token
+# da Aiven) e, em repositório público, artefatos podem ser baixados por qualquer um.
+# O apply refaz o plano na hora; o lock do state evita que alguém mude o estado
+# entre as duas etapas.
 on:
   push:
     branches: [main]
     paths:
       - "terraform/**"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: terraform-state
@@ -31,10 +41,9 @@ env:
   TF_HTTP_RETRY_WAIT_MIN: "5"
 
 jobs:
-  apply:
-    name: plan e apply
+  plan:
+    name: plano (para o revisor ler)
     runs-on: ubuntu-latest
-    environment: production
     defaults:
       run:
         working-directory: terraform
@@ -54,8 +63,35 @@ jobs:
       - name: Terraform plan
         run: terraform plan -input=false -no-color -out=tfplan
 
+      - name: Mostrar o plano no resumo da execução
+        run: |
+          {
+            echo '## Plano que será aplicado (leia antes de aprovar)'
+            echo '```'
+            terraform show -no-color tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    name: apply (depois da aprovação)
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+
+      - name: Terraform init
+        run: terraform init -input=false
+
       - name: Terraform apply
-        run: terraform apply -input=false -auto-approve tfplan
+        run: terraform apply -input=false -auto-approve
 
       - name: Resumo (sem valores sensíveis)
         run: |

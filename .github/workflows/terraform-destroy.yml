@@ -9,6 +9,13 @@ on:
         description: "Digite DESTRUIR para confirmar"
         required: true
 
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-state
+  cancel-in-progress: false
+
 env:
   TF_VAR_aiven_api_token: ${{ secrets.AIVEN_API_TOKEN }}
   TF_VAR_aiven_project: ${{ secrets.AIVEN_PROJECT }}

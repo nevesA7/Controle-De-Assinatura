@@ -6,6 +6,9 @@ on:
     paths:
       - "terraform/**"
 
+permissions:
+  contents: read
+
 env:
   TF_VAR_aiven_api_token: ${{ secrets.AIVEN_API_TOKEN }}
   TF_VAR_aiven_project: ${{ secrets.AIVEN_PROJECT }}
