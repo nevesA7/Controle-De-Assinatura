@@ -9,7 +9,7 @@ Marque cada item só depois de verificar. Cole o link da evidência ao lado.
 - [ ] `terraform destroy` remove tudo o que foi criado
 
 ## Pipeline
-- [ ] Todo pull request que altera `terraform/` roda `fmt -check`, `validate` e `plan`
+- [ ] Todo push roda `fmt -check` e `validate` (terraform-validate.yml) e todo pull request que altera `terraform/` roda também o `plan`
 - [x] O `apply` só roda na `main` e só depois da aprovação de um revisor, que lê o plano antes
 - [ ] O state persiste: duas execuções seguidas do `apply` não dão erro nem recriam o banco
 
@@ -26,4 +26,4 @@ Marque cada item só depois de verificar. Cole o link da evidência ao lado.
 ## Documentação
 - [x] O README permite a outra equipe reproduzir o projeto em menos de 1 hora
 - [x] O ADR-001 compara pelo menos duas alternativas e justifica a escolha
-- [x] O diagrama mostra GitHub, Actions, Aiven, Render e o caminho dos segredos
+- [x] O diagrama (imagem no README, `docs/arquitetura.png`) mostra GitHub, Actions, Aiven, Render e o caminho dos segredos
