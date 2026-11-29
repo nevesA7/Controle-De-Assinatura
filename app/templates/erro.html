@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>{{ titulo }}</h1>
+    <div class="card erro">
+      <p>{{ mensagem }}</p>
+      <p><a href="javascript:history.back()">Voltar e corrigir</a> · <a href="{{ url_for('index') }}">Ir para o início</a></p>
+    </div>
+  </main>
+</body>
+</html>

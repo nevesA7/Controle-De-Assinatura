@@ -26,3 +26,6 @@ a { color: var(--cor); }
 .selo.cancelada { background: #757575; }
 .total { display: flex; justify-content: space-between; align-items: center; }
 .total strong { font-size: 1.6rem; }
+
+.erro { border-left: 4px solid var(--perigo); }
+.dica { font-weight: 400; font-size: 0.75rem; color: var(--suave); }
