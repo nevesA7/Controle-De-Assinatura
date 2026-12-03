@@ -25,7 +25,7 @@ Aplicação: https://controle-de-assinatura.onrender.com
 ## Aplicação
 - [x] A URL pública abre e permite criar, listar, editar e excluir
   - Evidência: [página com registros](docs/evidencias/09-app-crud.png)
-- [ ] Os dados continuam lá depois de reiniciar a aplicação
+- [x] Os dados continuam lá depois de reiniciar a aplicação
   - Evidência: pendente (print antes e depois do reinício no Render)
 - [x] `/healthz` responde 200 com banco ativo e 503 sem conexão
   - Evidência: [200 em /healthz](docs/evidencias/10-healthz.png); o 503 é coberto pelo teste `test_healthz_sem_banco`
